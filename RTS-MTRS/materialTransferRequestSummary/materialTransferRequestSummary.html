@@ -1,0 +1,75 @@
+<template>
+    <div class="slds-card slds-p-around_small">
+        <template if:true={isLoad}>
+            <lightning-layout multiple-rows="true">
+                <lightning-layout-item size="12">
+                    <div class="slds-p-bottom_small slds-has-divider--bottom">
+                        <div class="slds-media">
+                            <!-- Title -->
+                            <div class="slds-media__figure">
+                                <lightning-icon icon-name="standard:service_request_detail"></lightning-icon>
+                            </div>
+                            <div class="slds-media__body slds-align-middle">
+                                <h1 class="slds-page-header__title slds-truncate" title="Material Transfer Request Summary">
+                                    Material Transfer Request Summary
+                                </h1>
+                                <p class="slds-page-header__name-meta"
+                                    title="This page is used to display the records of the Material Transfer Request">
+                                    This page is used to display the records of the Material Transfer Request
+                                </p>
+                            </div>
+                            <!-- New Material Transfer Request button -->
+                            <div class="slds-no-flex">
+                                <div class="slds-grid slds-wrap">
+                                    <template if:false={hideNewMTRButton}>
+                                        <lightning-button variant="neutral" label="New Material Transfer Request" title="New MTR" onclick={handleNewMaterialTransferRequest} class="slds-m-right_xx-small"></lightning-button>
+                                    </template>
+                                    <!-- Filter button -->
+                                    <div class="slds-nubbin slds-is-open slds-p-left_xx-small">
+                                        <lightning-button-icon class="slds-button_neutral" menu-alignment="right" variant={filterVariant}
+                                            icon-name="utility:filterList" onclick={handleRecordFilterVisibility}>
+                                        </lightning-button-icon>
+                                        <template if:true={showRecordFilter}>
+                                            <div class="slds-dropdown slds-dropdown_right slds-p-around_medium" style="width: 200px;">
+                                                <div class="slds-dropdown__list slds-dropdown_right" role="menu">
+                                                    <lightning-layout multiple-rows="true">
+                                                        <lightning-layout-item class="slds-p-top_xx-small" size="12">
+                                                            <lightning-checkbox-group name="statusFilter" label="Status" options={statusOptions} value={status}
+                                                                onchange={handleStatusFilter} variant="label-hidden">
+                                                            </lightning-checkbox-group>
+                                                        </lightning-layout-item>
+                                                    </lightning-layout>
+                                                    <div class="slds-dropdown__item slds-p-top_small">
+                                                        <div class="slds-text-align_right">
+                                                            <lightning-button label="Apply" title="Apply" onclick={applyFilterChange}></lightning-button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </lightning-layout-item>
+
+                <!-- LWC Datatable -->
+                <lightning-layout-item size="12">
+                    <div style="height: 500px;">
+                        <lightning-datatable 
+                            key-field="id" 
+                            data={materialTransferRequests} 
+                            columns={columns}
+                            show-row-number-column="true"
+                            hide-checkbox-column="true"
+                            enable-infinite-loading={enableInfiniteLoading}
+                            onloadmore={loadMoreData}
+                            onrowaction={handleRowAction}
+                        ></lightning-datatable>
+                    </div>
+                </lightning-layout-item>
+            </lightning-layout>
+        </template>
+    </div>
+</template>

@@ -1,0 +1,467 @@
+<template>
+    <lightning-card title="Material Transfer Request">
+        <!-- <template if:true={hasMTRPermissionSet}> -->
+            <template if:true={isLoad}>
+                <lightning-layout multiple-rows="true">
+                    <lightning-layout-item size="12">
+                        <!-- Completed by Requestor Section -->
+                        <template if:true={showRequestorSection}>
+                            <div class="slds-section__title slds-theme_shade slds-p-vertical_x-small slds-p-horizontal_small">
+                                <h3 class="slds-text-heading_small">Completed by Requestor:</h3>
+                            </div>
+                            <!--1st Grid  -->
+                            <lightning-layout multiple-rows="true">
+                                <lightning-layout-item size="6" padding="around-small">
+                                    <template if:true={materialTransferRequest.Id}>
+                                        <div class="slds-form-element slds-p-around_small inline-row">
+                                            <label  class="slds-form-element__label inline-label">Name:</label>
+
+                                            <div class="slds-form-element__control">
+                                                <lightning-formatted-text value={materialTransferRequest.Name}></lightning-formatted-text>
+                                            </div>
+                                        </div>
+                                    </template>
+
+                                    <!-- Type Radio Buttons -->
+                                <div class="slds-form-element slds-p-around_small inline-row">
+                                        <label class="slds-form-element__label inline-label">Type:</label>
+                                        <div class="slds-form-element__control radio-inline" role="radiogroup">
+                                            <!-- Production -->
+                                            <span class="slds-radio">
+                                                <input type="radio" id="type-prod" name="type" value="Production" checked={isProduction}
+                                                    onchange={handleTypeChange} disabled={showReadOnlyFields} />
+                                                <label class="slds-radio__label" for="type-prod">
+                                                    <span class="slds-radio_faux"></span>
+                                                    <span class="radio-text">Production</span>
+                                                </label>
+                                            </span>
+
+                                            <!-- Engineering -->
+                                            <span class="slds-radio">
+                                                <input type="radio" id="type-eng" name="type" value="Engineering" checked={isEngineering}
+                                                    onchange={handleTypeChange} disabled={showReadOnlyFields} />
+                                                <label class="slds-radio__label" for="type-eng">
+                                                    <span class="slds-radio_faux"></span>
+                                                    <span class="radio-text">Engineering</span>
+                                                </label>
+                                            </span>
+
+                                            <!-- Repair/Lease Pool -->
+                                            <span class="slds-radio">
+                                                <input type="radio" id="type-rep" name="type" value="Repair" checked={isRepair} onchange={handleTypeChange}
+                                                    disabled={showReadOnlyFields} />
+                                                <label class="slds-radio__label" for="type-rep">
+                                                    <span class="slds-radio_faux"></span>
+                                                    <span class="radio-text">Repair/Lease Pool</span>
+                                                </label>
+                                            </span>
+                                        </div>
+                                </div>
+                                
+                                <!-- Job Order -->
+                                    <div class="slds-form-element slds-p-around_small inline-row">
+                                        <label class="slds-form-element__label inline-label"> Job Order:</label>
+                                        <div class="slds-form-element__control">
+                                            <!-- EDIT MODE  -->
+                                        <template if:false={showReadOnlyFields}>
+                                                <lightning-record-picker label="Job Order" placeholder="Search Work Order..." value={materialTransferRequest.Job_Order__c}
+                                                        data-field="Job_Order__c" object-api-name="rstk__wocst__c" filter={workOrderFilter} onchange={handleMTRFormChange}
+                                                        variant="label-hidden" disabled={disableJobOrderField} required >
+                                                </lightning-record-picker>
+                                            </template>
+                                            
+                                            <!-- READ MODE -->
+                                            <template if:true={showReadOnlyFields}>
+                                                <div class="slds-text-body_small" style="white-space: normal; word-break: break-word;">
+                                                    {materialTransferRequest.jobOrderName}
+                                                </div>                                        
+                                            </template>
+                                        </div>
+                                    </div>
+                                
+                                    <!-- Requisitioned By -->
+                                    <div class="slds-form-element slds-p-around_small inline-row">
+                                        <label class="slds-form-element__label inline-label"> Requisitioned By:</label>
+                                    
+                                        <div class="slds-form-element__control">
+                                            <!-- EDIT MODE -->
+                                            <template if:false={showReadOnlyFields}>
+                                                <lightning-input label="Requisitioned By:" onchange={handleMTRFormChange}
+                                                    value={requisitionedByDisplayName} variant="label-hidden" read-only={showReadOnlyFields}>
+                                                </lightning-input>
+                                            </template>
+                                    
+                                            <!-- READ MODE -->
+                                            <template if:true={showReadOnlyFields}>
+                                                <lightning-formatted-text value={requisitionedByDisplayName}></lightning-formatted-text>
+                                            </template>
+                                        </div>
+                                    </div>
+
+                                    <!-- Comment -->
+                                    <div class="slds-form-element slds-p-around_small inline-row">
+                                        <label class="slds-form-element__label inline-label"> Comment:</label>
+                                    
+                                        <div class="slds-form-element__control">
+                                            <!-- EDIT MODE -->
+                                            <template if:false={showReadOnlyFields}>
+                                                <lightning-textarea label="Comment:" data-field="Comment__c" onchange={handleMTRFormChange}
+                                                    value={materialTransferRequest.Comment__c} variant="label-hidden">
+                                                </lightning-textarea>
+                                            </template>
+                                    
+                                            <!-- READ MODE -->
+                                            <template if:true={showReadOnlyFields}>
+                                                <lightning-formatted-text value={materialTransferRequest.Comment__c}></lightning-formatted-text>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </lightning-layout-item>
+                                <!--2nd Grid  -->
+                                <lightning-layout-item size="6" padding="around-small">
+                                    <template if:true={materialTransferRequest.Id}>
+                                        <div class="slds-form-element slds-p-around_small inline-row">
+                                            <label class="slds-form-element__label inline-label">Status:</label>
+
+                                            <div class="slds-form-element__control">
+                                                <lightning-formatted-text value={materialTransferRequest.Status__c}></lightning-formatted-text>
+                                            </div>
+                                        </div>
+                                    </template>
+
+                                    <!-- Action Required -->
+                                    <div class="slds-form-element slds-p-around_small inline-row">
+                                        <label class="slds-form-element__label inline-label">Action Required:</label>
+                                        <div class="slds-form-element__control radio-inline" role="radiogroup">
+                                            <!-- Issue -->
+                                                <span class="slds-radio">
+                                                <input type="radio" id="issue" name="actionRequired" data-field="Action_Required__c" value="Issue" checked={isIssue} onchange={handleRadioChange} disabled={showReadOnlyFields} />
+                                                <label class="slds-radio__label" for="issue">
+                                                    <span class="slds-radio_faux"></span>
+                                                    <span class="radio-text">Issue</span>
+                                                </label>
+                                            </span>
+                                            
+                                            <!-- Scrap -->
+                                            <span class="slds-radio">
+                                                <input type="radio" id="scrap" name="actionRequired" data-field="Action_Required__c" value="Scrap" checked={isScrap} onchange={handleRadioChange} disabled={showReadOnlyFields} />
+                                                <label class="slds-radio__label" for="scrap">
+                                                    <span class="slds-radio_faux"></span>
+                                                    <span class="radio-text">Scrap</span>
+                                                </label>
+                                            </span>
+
+                                                <!-- Return to Stock -->
+                                            <span class="slds-radio">
+                                                <input type="radio" id="returnToStock" data-field="Action_Required__c" name="actionRequired" value="Return to Stock" checked={isReturnToStock} onchange={handleRadioChange} disabled={showReadOnlyFields} />
+                                                <label class="slds-radio__label" for="returnToStock">
+                                                    <span class="slds-radio_faux"></span>
+                                                    <span class="radio-text">Return to Stock</span>
+                                                </label>
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Submit Date -->
+                                    <div class="slds-form-element slds-p-around_small inline-row">
+                                        <label class="slds-form-element__label inline-label"> Submit Date:</label>
+                                        
+                                            <div class="slds-form-element__control">
+                                            <!-- READ MODE -->
+                                            <template if:true={showReadOnlyFields}>
+                                                <lightning-formatted-date-time value={materialTransferRequest.Submit_Date__c}>
+                                                </lightning-formatted-date-time>
+                                            </template>
+                                            <!-- EDIT MODE -->
+                                            <template if:false={showReadOnlyFields}>
+                                                <lightning-input type="date" value={submitDate}
+                                                    onchange={handleMTRFormChange} variant="label-hidden" read-only="true">
+                                                </lightning-input>
+                                            </template>
+                                        </div>
+                                    </div>
+
+                                    <!-- Issue To -->
+                                    <div class="slds-form-element slds-p-around_small inline-row">
+                                        <label class="slds-form-element__label inline-label"> Issue To:</label>
+                                    
+                                        <div class="slds-form-element__control">
+                                            <!-- EDIT MODE -->
+                                            <template if:false={showReadOnlyFields}>
+                                            <lightning-input label="Issue To:" data-field="Issue_To__c" value={materialTransferRequest.Issue_To__c} read-only={showReadOnlyFields} onchange={handleMTRFormChange}
+                                                    variant="label-hidden">
+                                                </lightning-input>
+                                            </template>
+                                            
+                                            <!-- READ MODE -->
+                                            <template if:true={showReadOnlyFields}>
+                                                <lightning-formatted-text value={materialTransferRequest.Issue_To__c}></lightning-formatted-text>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </lightning-layout-item>
+                            </lightning-layout>
+                        
+                            <lightning-layout>
+                                <lightning-layout-item padding="around-small">
+                                    <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_fixed-layout slds-table_striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Part Number</th>
+                                                <th>Qty Required</th>
+                                                <th>Part Description</th>
+                                                <th>Item Cost</th>
+                                                <th>Qty On Hand</th>
+                                                <th>Unit of Measure</th>
+                                                <template if:true={showStockroomColumns}>
+                                                    <th>Qty Issue</th>
+                                                    <th>Current Location Id</th>
+                                                    <th>Location Number</th>
+                                                </template>
+                                                <th>Qty Short</th>
+                                                <th>Comment</th>
+                                                <template if:true={showStockroomColumns}>
+                                                    <th>Status</th>
+                                                </template>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                
+                                        <tbody>
+                                            <template for:each={partDetails} for:item="row" for:index="index">
+                                                <tr key={row.id}>
+                                                    <!-- Part Number (Show Engineering master Item) -->
+                                                    <td class="slds-align-middle">
+                                                        <template if:false={row.isReadOnly}>
+                                                            <!-- <template if:true={showLightningRecordPicker}> -->
+                                                                <!-- filter={partItemsFilter} -->
+                                                                <lightning-record-picker label="Part Number" data-id={row.id} placeholder="Search Item Master..."
+                                                                    object-api-name="rstk__peitem__c" onchange={handlePartNumber}  variant="label-hidden">
+                                                                </lightning-record-picker>
+                                                            <!-- </template>
+                                                            <template if:false={showLightningRecordPicker}>
+                                                                <lightning-combobox label="Part Number" data-id={row.id} options={partOptions} value={row.partNumberId}
+                                                                    onchange={handlePartNumber} variant="label-hidden">
+                                                                </lightning-combobox>
+                                                            </template> -->
+                                                        </template>
+                                
+                                                        <!-- show selected Part Number Name (optional) -->
+                                                        <template if:true={row.isReadOnly}>
+                                                            <div class="slds-text-body_small" style="white-space: normal; word-break: break-word;">
+                                                                {row.partNumberName}
+                                                            </div>
+                                                        </template>
+                                                    </td>                      
+
+                                                    <!-- Qty Required (editable by requestor) -->
+                                                    <td class="slds-align-middle">
+                                                        <template if:true={row.isEditQtyRequired}>
+                                                            <lightning-input type="number" value={row.qtyRequired} data-id={row.id} data-field="qtyRequired"
+                                                                onchange={handleTableInput} variant="label-hidden">
+                                                            </lightning-input>
+                                                        </template>
+                                                        <template if:false={row.isEditQtyRequired}>
+                                                            <div class="slds-form-element__control slds-text-body_regular">
+                                                                <lightning-formatted-number value={row.qtyRequired}></lightning-formatted-number>
+                                                            </div>
+                                                        </template>
+                                                    </td>
+                                
+                                                    <!-- Part Description (auto-populated) -->
+                                                    <td>
+                                                        <lightning-input value={row.partDescription} title={row.partDescription} data-id={row.id} data-field="partDescription"
+                                                            onchange={handleTableInput} variant="label-hidden" read-only >
+                                                        </lightning-input>
+                                                    </td>
+                                
+                                                    <!-- Item Cost (auto-populated) -->
+                                                    <td>
+                                                        <lightning-input type="number" value={row.itemCost} title={row.itemCost} data-id={row.id} data-field="itemCost"
+                                                            onchange={handleTableInput} variant="label-hidden" read-only>
+                                                        </lightning-input>
+                                                    </td>
+                                
+                                                    <!-- Qty On Hand (auto-populated) -->
+                                                    <td>
+                                                        <lightning-input type="number" value={row.qtyOnHand} title={row.qtyOnHand} data-id={row.id} data-field="qtyOnHand"
+                                                            onchange={handleTableInput} variant="label-hidden" read-only>
+                                                        </lightning-input>
+                                                    </td>
+                                
+                                                    <!-- Unit of Measure (auto-populated) -->
+                                                    <td>
+                                                        <lightning-input value={row.uom} data-id={row.id} title={row.uom} data-field="uom" onchange={handleTableInput}
+                                                            variant="label-hidden" read-only>
+                                                        </lightning-input>
+                                                    </td>
+                                
+                                                    <!-- Qty Issue (editable by stockroom) -->
+                                                    <template if:true={showStockroomColumns}>
+                                                        <td>
+                                                            <template if:true={row.isEditing}>
+                                                                <lightning-input type="number" value={row.qtyIssue} data-id={row.id} data-field="qtyIssue"
+                                                                    onchange={handleTableInput} variant="label-hidden">
+                                                                </lightning-input>
+                                                            </template>
+                                                            <template if:false={row.isEditing}>
+                                                                <lightning-formatted-number value={row.qtyIssue}></lightning-formatted-number>
+                                                            </template> 
+                                                        </td>
+
+                                                        <!-- Current Location (editable) -->
+                                                        <td>
+                                                            <template if:true={row.isEditing}>
+                                                                <lightning-record-picker label="Current Location" placeholder="Search Current Location..." data-id={row.id} object-api-name="rstk__sylocid__c" value={row.currentLocation}
+                                                                    data-field="currentLocation" onchange={handleTableInput} variant="label-hidden">
+                                                                </lightning-record-picker>
+                                                            </template>
+                                                            <template if:false={row.isEditing}>
+                                                                <lightning-formatted-text value={row.currentLocationName}></lightning-formatted-text>
+                                                            </template>
+                                                        </td>
+
+                                                        <!-- Location Number (editable) -->
+                                                         <td>
+                                                            <template if:true={row.isEditing}>
+                                                                <lightning-input value={row.locationNumber} data-id={row.id} data-field="locationNumber" onchange={handleTableInput}
+                                                                    variant="label-hidden">
+                                                                </lightning-input>
+                                                            </template>
+                                                            <template if:false={row.isEditing}>
+                                                                <lightning-formatted-text value={row.locationNumber}></lightning-formatted-text>
+                                                            </template>
+                                                        </td>
+                                                    </template>
+                                
+                                                    <!-- Qty Short (auto-populated) -->
+                                                    <td>
+                                                        <lightning-formatted-number value={row.qtyShort}></lightning-formatted-number>
+                                                    </td>
+                                                    <!-- comment -->
+                                                    <td>
+                                                        <template if:true={row.isEditing}>
+                                                            <lightning-input value={row.comment} data-id={row.id} data-field="comment" onchange={handleTableInput}
+                                                                variant="label-hidden">
+                                                            </lightning-input>
+                                                        </template>
+                                                        <template if:false={row.isEditing}>
+                                                            <div class="slds-text-body_small" title={row.comment} style="white-space: normal; word-break: break-word;">
+                                                                {row.comment}
+                                                            </div>
+                                                        </template>
+                                                    </td>
+                                                    <!-- Status -->
+                                                    <template if:true={showStockroomColumns}>
+                                                        <td>
+                                                            <template if:true={row.isEditing}>
+                                                                <lightning-combobox name="status" label="Status" data-id={row.id} data-field="status" value={row.status} options={mtrDetailsStatusOptions}
+                                                                    onchange={handleTableInput} variant="label-hidden">
+                                                                </lightning-combobox>
+                                                            </template>
+                                                            <template if:false={row.isEditing}>
+                                                                <lightning-formatted-text value={row.status}></lightning-formatted-text>
+                                                            </template>
+                                                        </td>
+                                                    </template>
+                                
+                                                    <!-- Action -->
+                                                    <td>
+                                                        <div class="slds-grid">
+                                                            <div class="slds-p-right_small">
+                                                                <lightning-button-icon icon-name="utility:edit" alternative-text="Edit" data-id={row.id} onclick={handleEditRow} disabled={row.isDisablePartItemActions} ></lightning-button-icon>
+                                                            </div>
+                                                            <lightning-button-icon icon-name="utility:delete" alternative-text="Remove" data-id={row.id} onclick={removeRow} disabled={row.isDisablePartItemActions}></lightning-button-icon>   
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                
+                                    <!-- Adding Row Button -->
+                                    <template if:false={isStockroom}>
+                                        <template if:true={showAddItemForRequester}>
+                                            <div class="slds-p-around_xx-small slds-align_absolute-center">
+                                                <lightning-button label="Add Item" onclick={addRow}></lightning-button>
+                                            </div>
+                                        </template>
+                                    </template>
+                                </lightning-layout-item>
+                            </lightning-layout>
+                            
+                            <!-- Buttons -->
+                            <div class="slds-align_absolute-center slds-m-bottom_x-small">
+                                <template if:false={isStockroom}>
+                                    <lightning-button variant="brand" label="Save" class="slds-m-right_small" onclick={handleSaveForRequester} disabled={disableButton}></lightning-button>
+                                </template>
+                                <template if:false={hideHandleSubmitForApproval}>
+                                    <lightning-button variant="brand" label="Submit For Approval" onclick={handleSubmitForApproval} disabled={disableButton}></lightning-button>
+                                </template>
+                            </div>
+                        </template>
+                        <template if:true={showStockroomSection}>
+                            <!-- Completed by Stockroom Section -->
+                            <div class="slds-section__title slds-theme_shade slds-p-vertical_x-small slds-p-horizontal_small">
+                                <h3 class="slds-text-heading_small">Completed by Stockroom:</h3>
+                            </div>
+
+                            <!--1st Grid  -->
+                            <lightning-layout multiple-rows="true">
+                                
+                                <lightning-layout-item size="6">
+                                    <!-- Material Delivered To -->
+                                    <div class="slds-form-element slds-p-around_small inline-row">
+                                        <label class="slds-form-element__label inline-label"> Material Delivered To:</label>
+                                        <div class="slds-form-element__control">
+                                            <!-- EDIT MODE -->
+                                        <template if:false={isStockroomFieldsReadOnly}>
+                                            <lightning-input label="Material Delivered To:" data-field="Material_Delivered_To__c"
+                                                onchange={handleMTRFormChange} value={materialTransferRequest.Material_Delivered_To__c} variant="label-hidden">
+                                            </lightning-input>
+                                        </template>
+                                            
+                                        <!-- READ MODE -->
+                                        <template if:true={isStockroomFieldsReadOnly}>
+                                            <lightning-formatted-text value={materialTransferRequest.Material_Delivered_To__c}></lightning-formatted-text><br></br>
+                                        </template>
+                                        </div>
+                                    </div>
+                                </lightning-layout-item>
+                                <template if:true={materialTransferRequest.Date_Completed__c}>
+                                    <lightning-layout-item size="6">
+                                        <!-- Date Completed -->
+                                        <div class="slds-form-element slds-p-around_small">
+                                            <label class="slds-form-element__label inline-label"> Date Completed:</label>
+                                            <div class="slds-form-element__control">
+                                                <lightning-formatted-date-time value={materialTransferRequest.Date_Completed__c}></lightning-formatted-date-time>
+                                            </div>
+                                        </div>
+                                </lightning-layout-item>
+                                </template>
+                            </lightning-layout>
+                            
+                            <!-- Buttons -->
+                            <div class="slds-align_absolute-center">
+                                <lightning-button variant="brand" label="Save" class="slds-m-right_small" onclick={handleSaveByStockroom} disabled={disableStockroomButtons}></lightning-button>
+                                <lightning-button variant="brand" label="Submit For Processing" class="slds-m-right_small" onclick={handleSubmitForProcessing} disabled={disableStockroomButtons}></lightning-button>
+                                <lightning-button variant="brand" label="Mark as Completed" onclick={handleMarkAsCompleted} disabled={isMarkAsCompletedDisabled}></lightning-button>
+                            </div>
+                        </template>
+                    </lightning-layout-item>
+                </lightning-layout>
+            </template>
+            <template if:false={isLoad}>
+                <div class="spinner-container">
+                    <lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
+                </div>
+            </template>
+        <!-- </template> -->
+        <!-- <template if:false={hasMTRPermissionSet}>
+            <div class="slds-align_absolute-center slds-m-top_large slds-text-heading_medium slds-m-top_medium">
+                <lightning-icon icon-name="utility:error" size="small" alternative-text="Error"></lightning-icon>
+                <p>You do not have permission to access Material Transfer Request. Please contact your system administrator.</p>
+            </div>
+        </template> -->
+    </lightning-card>
+</template>
